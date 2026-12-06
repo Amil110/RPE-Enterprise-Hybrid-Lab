@@ -173,7 +173,7 @@ Final results:
 
 ![Successful Hybrid Join](../evidence/04-hybrid-join/14-ws01-hybrid-join-success.webp)
 
-![Device Authentication Success](../evidence/04-hybrid-join/15-ws01-device-authentication-success.webp)
+![Device Authentication Success](../evidence/04-hybrid-join/15-ws01-device-authentication-success.png)
 
 WS01 successfully maintained its on-premises domain membership while establishing a trusted device identity in Microsoft Entra ID.
 
