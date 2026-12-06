@@ -1,0 +1,18 @@
+# Creates the new forest on DC01. The reboot is handled by Vagrant (vagrant-reload).
+param([string]$DomainName, [string]$NetbiosName, [string]$SafeModePassword)
+$ErrorActionPreference = "Stop"
+
+if ((Get-CimInstance Win32_ComputerSystem).DomainRole -ge 4) { Write-Output "Already a DC, skipping"; exit 0 }
+
+# The local Administrator becomes the domain Administrator, so it needs a real password first.
+net user Administrator $SafeModePassword /active:yes | Out-Null
+
+Install-WindowsFeature AD-Domain-Services, DNS -IncludeManagementTools | Out-Null
+
+$dsrm = ConvertTo-SecureString $SafeModePassword -AsPlainText -Force
+Install-ADDSForest -DomainName $DomainName -DomainNetbiosName $NetbiosName `
+    -SafeModeAdministratorPassword $dsrm -InstallDns `
+    -NoRebootOnCompletion -Force -WarningAction SilentlyContinue | Out-Null
+
+Write-Output "Forest $DomainName created; rebooting"
+exit 0

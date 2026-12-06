@@ -1,0 +1,33 @@
+# Runs on each DC after its promotion reboot: fixes DNS so only lab IPs are used.
+param([string]$DomainName, [string]$LabIp, [string]$DnsServers)
+$ErrorActionPreference = "Stop"
+
+# Wait for AD DS to finish starting
+$tries = 0
+while ($true) {
+    try { Get-ADDomain -Server localhost | Out-Null; break }
+    catch { if (++$tries -gt 90) { throw "AD DS did not come up" }; Start-Sleep 10 }
+}
+
+# DNS server: listen only on the lab IP; forward internet lookups to VirtualBox's NAT DNS, then Cloudflare
+dnscmd /ResetListenAddresses $LabIp | Out-Null
+Set-DnsServerForwarder -IPAddress 10.0.2.3, 1.1.1.1
+
+# DNS client: point at the lab DCs (127.0.0.1 would not answer now)
+Get-NetAdapter | Where-Object Status -eq "Up" | ForEach-Object {
+    Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses ($DnsServers -split ",")
+}
+
+Restart-Service DNS
+Start-Sleep 5
+
+# Remove any NAT (10.0.2.x) records that slipped in
+foreach ($zone in $DomainName, "_msdcs.$DomainName") {
+    Get-DnsServerResourceRecord -ZoneName $zone -RRType A -ErrorAction SilentlyContinue |
+        Where-Object { $_.RecordData.IPv4Address.IPAddressToString -like "10.0.2.*" } |
+        Remove-DnsServerResourceRecord -ZoneName $zone -Force
+}
+
+ipconfig /registerdns | Out-Null
+nltest /dsregdns | Out-Null
+Write-Output "$env:COMPUTERNAME DNS configured on $LabIp"

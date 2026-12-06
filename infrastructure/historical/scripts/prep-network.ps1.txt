@@ -1,0 +1,25 @@
+# Prepares networking on every VM.
+# Vagrant gives each VM two NICs: NAT (10.0.2.15 on ALL VMs, for internet) and host-only (192.168.56.x, the lab).
+# The identical NAT address must never land in AD DNS, or DCs and clients find the wrong IP and replication breaks.
+param([string]$DnsServers)
+$ErrorActionPreference = "Stop"
+
+$lab = Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -like "192.168.56.*" | Select-Object -First 1
+if (-not $lab) { throw "Host-only adapter (192.168.56.x) not found" }
+
+foreach ($nic in Get-NetAdapter | Where-Object Status -eq "Up") {
+    if ($nic.ifIndex -eq $lab.InterfaceIndex) {
+        if ($nic.Name -ne "LAB") { Rename-NetAdapter -Name $nic.Name -NewName "LAB" }
+        Set-DnsClient -InterfaceIndex $nic.ifIndex -RegisterThisConnectionsAddress $true
+    } else {
+        if ($nic.Name -ne "NAT") { Rename-NetAdapter -Name $nic.Name -NewName "NAT" }
+        Set-DnsClient -InterfaceIndex $nic.ifIndex -RegisterThisConnectionsAddress $false
+    }
+    if ($DnsServers) {
+        Set-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -ServerAddresses ($DnsServers -split ",")
+    }
+}
+
+# Lab convenience: allow ping between VMs
+Get-NetFirewallRule -Name "FPS-ICMP4-ERQ-In*" -ErrorAction SilentlyContinue | Enable-NetFirewallRule
+Write-Output "Network prepared on $env:COMPUTERNAME"

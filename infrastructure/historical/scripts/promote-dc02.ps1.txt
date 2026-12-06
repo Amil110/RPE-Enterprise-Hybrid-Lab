@@ -1,0 +1,25 @@
+# Promotes DC02 as an additional domain controller (with DNS + Global Catalog) in the existing domain.
+param([string]$DomainName, [string]$NetbiosName, [string]$AdminPassword, [string]$SafeModePassword)
+$ErrorActionPreference = "Stop"
+
+if ((Get-CimInstance Win32_ComputerSystem).DomainRole -ge 4) { Write-Output "Already a DC, skipping"; exit 0 }
+
+# Wait until DC01 answers for the domain
+$tries = 0
+while (-not (Resolve-DnsName "_ldap._tcp.dc._msdcs.$DomainName" -Type SRV -ErrorAction SilentlyContinue)) {
+    if (++$tries -gt 60) { throw "Cannot find a DC for $DomainName. Is DC01 up?" }
+    Start-Sleep 10
+}
+
+Install-WindowsFeature AD-Domain-Services, DNS -IncludeManagementTools | Out-Null
+
+$cred = New-Object System.Management.Automation.PSCredential("$NetbiosName\labadmin",
+            (ConvertTo-SecureString $AdminPassword -AsPlainText -Force))
+$dsrm = ConvertTo-SecureString $SafeModePassword -AsPlainText -Force
+
+Install-ADDSDomainController -DomainName $DomainName -Credential $cred `
+    -InstallDns -SafeModeAdministratorPassword $dsrm `
+    -NoRebootOnCompletion -Force -WarningAction SilentlyContinue | Out-Null
+
+Write-Output "DC02 promoted; rebooting"
+exit 0

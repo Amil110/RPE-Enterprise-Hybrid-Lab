@@ -1,0 +1,49 @@
+# Seeds the domain with an OU structure, an admin account, groups and a few test users.
+param([string]$DomainName, [string]$AdminPassword)
+$ErrorActionPreference = "Stop"
+
+$base = (Get-ADDomain).DistinguishedName
+$pw   = ConvertTo-SecureString $AdminPassword -AsPlainText -Force
+
+function New-OU([string]$Name, [string]$Path) {
+    if (-not (Get-ADOrganizationalUnit -Filter "Name -eq '$Name'" -SearchBase $Path -SearchScope OneLevel)) {
+        New-ADOrganizationalUnit -Name $Name -Path $Path -ProtectedFromAccidentalDeletion $false
+    }
+}
+
+New-OU "Lab" $base
+$lab = "OU=Lab,$base"
+"Users", "Groups", "Servers", "Workstations" | ForEach-Object { New-OU $_ $lab }
+
+# New computers joined to the domain land in Lab\Workstations instead of the default Computers container
+redircmp "OU=Workstations,$lab" | Out-Null
+
+# Admin account used to promote DC02 and join WS01
+if (-not (Get-ADUser -Filter "SamAccountName -eq 'labadmin'")) {
+    New-ADUser -Name "Lab Admin" -SamAccountName labadmin -UserPrincipalName "labadmin@$DomainName" `
+        -AccountPassword $pw -Enabled $true -PasswordNeverExpires $true -Path "OU=Users,$lab"
+}
+Add-ADGroupMember "Domain Admins"     -Members labadmin
+Add-ADGroupMember "Enterprise Admins" -Members labadmin
+
+# Groups and sample users for practising GPOs, delegation, file permissions, etc.
+foreach ($g in "IT", "Sales", "HR") {
+    if (-not (Get-ADGroup -Filter "Name -eq '$g'")) {
+        New-ADGroup -Name $g -GroupScope Global -GroupCategory Security -Path "OU=Groups,$lab"
+    }
+}
+$users = @(
+    @{ Sam = "alice"; First = "Alice"; Last = "Admin";  Group = "IT"    },
+    @{ Sam = "bob";   First = "Bob";   Last = "Seller"; Group = "Sales" },
+    @{ Sam = "carol"; First = "Carol"; Last = "People"; Group = "HR"    }
+)
+foreach ($u in $users) {
+    if (-not (Get-ADUser -Filter "SamAccountName -eq '$($u.Sam)'")) {
+        New-ADUser -Name "$($u.First) $($u.Last)" -GivenName $u.First -Surname $u.Last `
+            -SamAccountName $u.Sam -UserPrincipalName "$($u.Sam)@$DomainName" `
+            -AccountPassword $pw -Enabled $true -PasswordNeverExpires $true -Path "OU=Users,$lab"
+    }
+    Add-ADGroupMember $u.Group -Members $u.Sam
+}
+
+Write-Output "AD seeded: OU=Lab, labadmin, IT/Sales/HR groups, users alice/bob/carol"

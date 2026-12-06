@@ -1,0 +1,14 @@
+.vagrant/
+*.box
+*.vdi
+*.vmdk
+*.ova
+*.ovf
+*.log
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+secrets/
+private/

@@ -1,0 +1,17 @@
+# Joins the workstation to the domain. The reboot is handled by Vagrant (vagrant-reload).
+param([string]$DomainName, [string]$NetbiosName, [string]$AdminPassword)
+$ErrorActionPreference = "Stop"
+
+if ((Get-CimInstance Win32_ComputerSystem).PartOfDomain) { Write-Output "Already joined, skipping"; exit 0 }
+
+$tries = 0
+while (-not (Resolve-DnsName "_ldap._tcp.dc._msdcs.$DomainName" -Type SRV -ErrorAction SilentlyContinue)) {
+    if (++$tries -gt 60) { throw "Cannot find a DC for $DomainName. Are DC01/DC02 up?" }
+    Start-Sleep 10
+}
+
+$cred = New-Object System.Management.Automation.PSCredential("$NetbiosName\labadmin",
+            (ConvertTo-SecureString $AdminPassword -AsPlainText -Force))
+Add-Computer -DomainName $DomainName -Credential $cred -Force
+Write-Output "$env:COMPUTERNAME joined $DomainName; rebooting"
+exit 0
