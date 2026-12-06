@@ -94,7 +94,7 @@ Solid connections represent implemented infrastructure. Dashed connections repre
 - Password Hash Synchronisation
 - Active Directory Security Groups
 - Group Policy
-- Microsoft Entra Hybrid Join (planned)
+- Microsoft Entra Hybrid Join
 - Conditional Access (planned)
 
 ### Endpoint Management and Security (Planned)
@@ -125,7 +125,7 @@ Solid connections represent implemented infrastructure. Dashed connections repre
 | 03 | Domain controller replication | Completed |
 | 04 | Organisational units, users and groups | Completed |
 | 05 | Microsoft Entra Connect Sync | Completed |
-| 06 | Microsoft Entra Hybrid Join | In Progress |
+| 06 | Microsoft Entra Hybrid Join | Completed |
 | 07 | Microsoft Intune enrollment | Planned |
 | 08 | Group Policy and Intune management | Planned |
 | 09 | SCCM/MECM integration | Planned |
@@ -142,6 +142,10 @@ Solid connections represent implemented infrastructure. Dashed connections repre
 - Configured Password Hash Synchronisation and organisational unit filtering.
 - Verified successful synchronisation of on-premises users and security groups into Microsoft Entra ID.
 - Validated the automatic synchronisation scheduler.
+- Successfully implemented Microsoft Entra Hybrid Join on WS01.
+- Diagnosed and resolved device discovery and directory synchronization failures.
+- Validated TPM-backed device identity and successful device authentication.
+- Independently verified hybrid device registration through the Microsoft Entra admin center.
 
 ## 8. Automation and Infrastructure as Code
 
@@ -208,6 +212,7 @@ The repository will progressively include:
 | [Chapter 01 — Infrastructure Design](docs/01-infrastructure-design.md) | Virtual infrastructure and automated provisioning |
 | [Chapter 02 — Active Directory](docs/02-active-directory.md) | Directory architecture, users, groups and replication |
 | [Chapter 03 — Hybrid Identity](docs/03-entra-connect-hybrid-identity.md) | Microsoft Entra Connect Sync |
+| [Chapter 04 — Microsoft Entra Hybrid Join](docs/04-hybrid-join.md) | SCP configuration, hybrid device registration, troubleshooting and authentication validation |
 | [Incident Case Study — DNS and Replication](docs/troubleshooting/01-ad-replication-and-dns-remediation.md) | Root cause investigation, remediation and verified recovery |
 | [Implementation Evidence](evidence/) | Screenshots and operational validation |
 
