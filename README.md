@@ -48,7 +48,7 @@ flowchart TD
 
     VB --> AD
     SYNC --> ENTRA["Microsoft Entra ID"]
-    WS -. Planned Hybrid Join .-> ENTRA
+    WS -->|Hybrid Joined| ENTRA
     ENTRA -. Planned Integration .-> INTUNE["Microsoft Intune"]
     INTUNE -. Planned Management .-> WS
 ```
