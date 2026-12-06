@@ -239,6 +239,18 @@ The directory architecture provides the foundation for subsequent Microsoft Entr
 - [Initial Active Directory Provisioning](../infrastructure/historical/scripts/seed-ad.ps1.txt)
 - [Domain Membership Configuration](../infrastructure/historical/scripts/join-domain.ps1.txt)
 
+
+## 15. Technical Incident Case Study
+
+During infrastructure validation, two DNS-related incidents were investigated and successfully remediated:
+
+- Active Directory replication information retrieval error 8341.
+- Incorrect workstation NAT DNS registration.
+
+[View the detailed incident report](troubleshooting/01-ad-replication-and-dns-remediation.md)
+
+
+
 ---
 
 [Previous Chapter — Infrastructure Design](01-infrastructure-design.md)
