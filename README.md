@@ -201,6 +201,19 @@ The repository will progressively include:
 - Testing and validation evidence
 - Sanitised implementation screenshots
 
+## Technical Documentation and Case Studies
+
+| Document | Description |
+|---|---|
+| [Chapter 01 — Infrastructure Design](docs/01-infrastructure-design.md) | Virtual infrastructure and automated provisioning |
+| [Chapter 02 — Active Directory](docs/02-active-directory.md) | Directory architecture, users, groups and replication |
+| [Chapter 03 — Hybrid Identity](docs/03-entra-connect-hybrid-identity.md) | Microsoft Entra Connect Sync |
+| [Incident Case Study — DNS and Replication](docs/troubleshooting/01-ad-replication-and-dns-remediation.md) | Root cause investigation, remediation and verified recovery |
+| [Implementation Evidence](evidence/) | Screenshots and operational validation |
+
+
+
+
 ## 12. Security and Disclaimer
 
 This project is an independent technical lab representing a fictional organisation. It does not contain production infrastructure, customer information or employer-owned data.
